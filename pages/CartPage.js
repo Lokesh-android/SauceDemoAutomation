@@ -1,87 +1,77 @@
-class CartPage{
-
-    constructor(page){
-        this.page=page;
-        this.cartlink = page.locator('[data-test="shopping-cart-badge"]');
-        this.itemNames = page.locator('[data-test="inventory_item_name"]');
-        this.cartitems = page.locator('data-test="inventory-item_name"');
+class CartPage {
+    constructor(page) {
+        this.page = page;
+        this.cartlink = page.locator('[data-test="shopping-cart-link"]');
+        this.itemNames = page.locator('[data-test="inventory-item-name"]');
+        this.cartItems = page.locator('[data-test="inventory-item"]');
         this.checkoutButton = page.locator('[data-test="checkout"]');
-        this.firstnameInput = page.locator('[data-test="firstName"]');
-        this.lastnameInput = page.locator('[data-test="lastName"]');
-        this.postalcodeInput = page.locator('[data-test="postalCode"]');
+        this.firstNameInput = page.locator('[data-test="firstName"]');
+        this.lastNameInput = page.locator('[data-test="lastName"]');
+        this.postalCodeInput = page.locator('[data-test="postalCode"]');
         this.continueButton = page.locator('[data-test="continue"]');
-        this.subTotal = page.locator('[data-test="subtotal-label"]');
-        this.tax = page.locator('[data-test="tax-label"]');
-        this.totalPrice = page.locator('[data-test="total-label"]');
         this.finishButton = page.locator('[data-test="finish"]');
-        this.completeheaderbtn = page.locator('[data-test="complete-header"]');
-
+        this.completeHeader = page.locator('[data-test="complete-header"]');
+        this.completeheaderbtn = this.completeHeader;
+        this.subTotalLabel = page.locator('[data-test="subtotal-label"]');
+        this.taxLabel = page.locator('[data-test="tax-label"]');
+        this.totalLabel = page.locator('[data-test="total-label"]');
     }
 
-    async goToCart(){
+    async goToCart() {
         await this.cartlink.click();
     }
 
-
-    async getAllcartNames(){
-
+    async getAllcartNames() {
         return await this.itemNames.allTextContents();
+    }
 
-}
-
-    async removeFromCart(productName){
+    async removeFromCart(productName) {
         const item = this.getCartItem(productName);
         await item.getByRole('button', {name: 'Remove'}).click();
-        }
-
-    getCartItem(productName){
-        return this.cartitems.filter({hasText: productName});
     }
 
-    async getCartItemCount(){
-        return this.cartitems.count();
-        
+    getCartItem(productName) {
+        return this.cartItems.filter({hasText: productName});
     }
-   
-    async clickOnCheckout(){
+
+    async getCartItemCount() {
+        return await this.cartItems.count();
+    }
+
+    async clickOnCheckout() {
         await this.checkoutButton.click();
     }
-   
-    async fillInformation(firstName, lastName, postalCode){
+
+    async fillInformation(firstName, lastName, postalCode) {
         await this.firstNameInput.fill(firstName);
-        await this.lastnameInput.fill(lastName);
-        await this.postalcodeInput.fill(postalCode)
-
-   } 
-
-   async continueToOverview(){
-    await this.continueButton.click();
-   }
-
-   async getSubTotal(){
-    const text = await this.subtotal.textContent();
-    return pareseFloat(text.replace('Item total: $', ''));
-
-}
-
-    async getTax(){
-        const text = await this.tax();
-        return parseFloat(text.replace('Tax: $', ''));
+        await this.lastNameInput.fill(lastName);
+        await this.postalCodeInput.fill(postalCode);
     }
 
-    async getTotal(){
-        const total = await this.totalPrice.textContent();
-        return parseFloat(text.replace('Total: $', ''));
+    async continueToOverview() {
+        await this.continueButton.click();
     }
 
-    async clickFinishBtn(){
+    async getSubTotal() {
+        return await this.getAmount(this.subTotalLabel);
+    }
+
+    async getTax() {
+        return await this.getAmount(this.taxLabel);
+    }
+
+    async getTotal() {
+        return await this.getAmount(this.totalLabel);
+    }
+
+    async getAmount(locator) {
+        const text = await locator.textContent();
+        return parseFloat(text.replace(/[^0-9.]/g, ''));
+    }
+
+    async clickFinishBtn() {
         await this.finishButton.click();
     }
-
-    // async getCompleteHeader(){
-    //     await this.completeheaderbtn().toHave
-    // }
-
-
 }
+
 module.exports = {CartPage};

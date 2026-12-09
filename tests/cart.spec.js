@@ -1,6 +1,7 @@
 const {test,expect}=require('@playwright/test');
 const {LoginPage}=require('../pages/LoginPage');
 const constants=require('../data/constants');
+const users=require('../data/users');
 const {CartPage} =require('../pages/CartPage');
 const {Inventory}=require('../pages/Inventory');
 
@@ -12,7 +13,7 @@ let cart;
 test.beforeEach(async({page})=>{
     lgnPage = new LoginPage(page);
     invPage = new Inventory(page);
-    cart = new Cart(page);
+    cart = new CartPage(page);
     await lgnPage.open();
     await lgnPage.login(users.standardUser.username, users.standardUser.password);
 })
@@ -21,7 +22,7 @@ test('cart badged updated when adding products',async({page})=>{
     await invPage.addToCart(constants.text.sauceLabsBackpackText);
     await invPage.addToCart(constants.text.sauceLabsBikeLightText);
 
-   await this.cart.goToCart();
+   await cart.goToCart();
    await expect(page).toHaveURL(constants.urls.cart);
    const itemNames = await cart.getAllcartNames();
     expect(itemNames).toEqual([constants.text.sauceLabsBackpackText, constants.text.sauceLabsBikeLightText]);
@@ -31,8 +32,8 @@ test('cart badged updated when adding products',async({page})=>{
 test('product can be removed from cart',async({page})=>{
      await invPage.addToCart(constants.text.sauceLabsBackpackText);
     await invPage.addToCart(constants.text.sauceLabsBikeLightText);
-    await this.cart.goToCart();
-    await this.removeFromCart(constants.text.sauceLabsBackpackText); 
+    await cart.goToCart();
+    await cart.removeFromCart(constants.text.sauceLabsBackpackText); 
 
 
     const count = await cart.getCartItemCount();
@@ -47,11 +48,11 @@ test('Add product to cart and proceed to checkout',async({page})=>{
 
     await invPage.addToCart(constants.text.sauceLabsBackpackText);
     await invPage.addToCart(constants.text.sauceLabsBikeLightText);
-    await this.cart.goToCart();
+    await cart.goToCart();
 
-    cart.clickOnCheckout();
-    cart.fillInformation(constants.checkoutData.firstName, constants.checkoutData.lastName, constants.checkoutData.postalCode);
-    cart.continueToOverview();
+    await cart.clickOnCheckout();
+    await cart.fillInformation(constants.checkoutData.firstName, constants.checkoutData.lastName, constants.checkoutData.postalCode);
+    await cart.continueToOverview();
    
     await expect(page).toHaveURL(constants.urls.checkout2Url);
 
@@ -61,7 +62,7 @@ test('Add product to cart and proceed to checkout',async({page})=>{
 
     expect(total).toBeCloseTo(subTotal + tax, 2);
 
-    cart.clickFinishBtn();
+    await cart.clickFinishBtn();
     await expect(page).toHaveURL(constants.urls.thankyouPageUrl)
 
     await expect(cart.completeheaderbtn).toHaveText('Thank you for your order!');

@@ -1,12 +1,12 @@
 const {test,expect} = require('@playwright/test');
-const {loginPage} = require('../pages/LoginPage');
+const {LoginPage} = require('../pages/LoginPage');
 const users = require('../data/users')
 const constants = require('../data/constants');
 
 let lgnPage;
 
 test.beforeEach(async({page})=>{
-    lgnPage = new loginPage(page);
+    lgnPage = new LoginPage(page);
     await lgnPage.open();
 })
 

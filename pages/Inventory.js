@@ -2,10 +2,10 @@ class Inventory {
 
     constructor(page){
         this.page=page;
-       this.inventoryItems=page.locator('[data-test="inventory_item"]');
+       this.inventoryItems=page.locator('[data-test="inventory-item"]');
        this.cartBadge=page.locator('.shopping_cart_badge');
-       this.sortDropdown=page.locator('[data-test="product_sort_container"]');
-       this.itemPrices=page.locator('[data-test="inventory_item_price"]');
+       this.sortDropdown=page.locator('[data-test="product-sort-container"]');
+       this.itemPrices=page.locator('[data-test="inventory-item-price"]');
 
     }
 
@@ -18,7 +18,7 @@ class Inventory {
 
     async addToCart(productName){
         const product = this.getProductCard(productName);
-        await product.getByrole('button', { name: 'Add to cart' }).click();
+        await product.getByRole('button', { name: 'Add to cart' }).click();
 
     }
 
